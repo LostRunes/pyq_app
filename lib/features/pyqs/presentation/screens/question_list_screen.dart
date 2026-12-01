@@ -10,10 +10,15 @@ import 'package:focus_fox/shared/widgets/loading_overlay.dart';
 class QuestionListScreen extends ConsumerStatefulWidget {
   final String topicId;
   final String topicName;
+  // Subject of the topic, passed on so "Ask in Skulk" files the doubt under it.
+  final String? subjectId;
+  final String? subjectName;
   const QuestionListScreen({
     super.key,
     required this.topicId,
     required this.topicName,
+    this.subjectId,
+    this.subjectName,
   });
 
   @override
@@ -413,6 +418,8 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen> {
                                           '/question_detail',
                                           arguments: {
                                             'questionId': question.id,
+                                            'subjectId': widget.subjectId,
+                                            'subjectName': widget.subjectName,
                                           },
                                         );
                                       },

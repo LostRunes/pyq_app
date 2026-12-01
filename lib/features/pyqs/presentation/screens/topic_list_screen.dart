@@ -158,6 +158,8 @@ class TopicListScreen extends ConsumerWidget {
                                         arguments: {
                                           'topicId': topic.id,
                                           'topicName': topic.name,
+                                          'subjectId': subjectId,
+                                          'subjectName': subjectName,
                                         },
                                       );
                                     },

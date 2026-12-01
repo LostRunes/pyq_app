@@ -91,7 +91,11 @@ class TopicDetailSheet extends ConsumerWidget {
               Navigator.pushNamed(
                 context,
                 '/questions',
-                arguments: {'topicId': topic.id, 'topicName': topic.name},
+                arguments: {
+                  'topicId': topic.id,
+                  'topicName': topic.name,
+                  'subjectId': topic.subjectId,
+                },
               );
             },
             icon: const Icon(Icons.description_rounded),

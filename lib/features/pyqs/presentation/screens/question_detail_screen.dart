@@ -12,7 +12,15 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 class QuestionDetailScreen extends ConsumerWidget {
   final String questionId;
-  const QuestionDetailScreen({super.key, required this.questionId});
+  // Subject the question was opened from (used to pre-select it in Skulk).
+  final String? subjectId;
+  final String? subjectName;
+  const QuestionDetailScreen({
+    super.key,
+    required this.questionId,
+    this.subjectId,
+    this.subjectName,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -238,6 +246,8 @@ class QuestionDetailScreen extends ConsumerWidget {
                           arguments: {
                             'prefilledTitle': 'PYQ Doubt: ${question.questionText.length > 30 ? "${question.questionText.substring(0, 30)}..." : question.questionText}',
                             'prefilledBody': question.questionText,
+                            'prefilledSubjectId': subjectId,
+                            'prefilledSubjectName': subjectName,
                           },
                         );
                       },

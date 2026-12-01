@@ -111,13 +111,19 @@ class AppRouter {
           child: QuestionListScreen(
             topicId: args['topicId'],
             topicName: args['topicName'] ?? 'Questions',
+            subjectId: args['subjectId'] as String?,
+            subjectName: args['subjectName'] as String?,
           ),
           settings: settings,
         );
       case '/question_detail':
         final args = settings.arguments as Map<String, dynamic>;
         return ParallaxPageRoute(
-          child: QuestionDetailScreen(questionId: args['questionId']),
+          child: QuestionDetailScreen(
+            questionId: args['questionId'],
+            subjectId: args['subjectId'] as String?,
+            subjectName: args['subjectName'] as String?,
+          ),
           settings: settings,
         );
       case '/profile':

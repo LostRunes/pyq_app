@@ -42,6 +42,9 @@ class _CreateDoubtScreenState extends ConsumerState<CreateDoubtScreen> {
   Doubt? _doubtToEdit;
   String? _prefilledTitle;
   String? _prefilledBody;
+  // Subject of the PYQ when opened from "Ask in Skulk".
+  String? _prefilledSubjectId;
+  String? _prefilledSubjectName;
   bool _argsParsed = false;
 
   int _getSemesterFromBatch(String batch) {
@@ -110,6 +113,8 @@ class _CreateDoubtScreenState extends ConsumerState<CreateDoubtScreen> {
         _doubtToEdit = args['doubtToEdit'] as Doubt?;
         _prefilledTitle = args['prefilledTitle'] as String?;
         _prefilledBody = args['prefilledBody'] as String?;
+        _prefilledSubjectId = args['prefilledSubjectId'] as String?;
+        _prefilledSubjectName = args['prefilledSubjectName'] as String?;
       }
       if (_branchId == null || _branchId!.isEmpty) {
         _branchId = ref.read(selectedBranchIdProvider);
@@ -121,6 +126,14 @@ class _CreateDoubtScreenState extends ConsumerState<CreateDoubtScreen> {
       _argsParsed = true;
       _initFields();
     }
+  }
+
+  /// True when the PYQ's subject (from "Ask in Skulk") is not in this
+  /// semester's subject list and must be shown as an extra option.
+  bool _showPrefilledSubject(List<dynamic> subjects) {
+    final id = _prefilledSubjectId;
+    if (id == null || id.isEmpty || _selectedSubjectId != id) return false;
+    return !subjects.any((s) => s.id == id);
   }
 
   void _initFields() async {
@@ -135,6 +148,19 @@ class _CreateDoubtScreenState extends ConsumerState<CreateDoubtScreen> {
       }
       if (_prefilledBody != null) {
         _bodyController.text = _prefilledBody!;
+      }
+      final subjectId = _prefilledSubjectId;
+      if (subjectId != null && subjectId.isNotEmpty) {
+        _selectedSubjectId = subjectId;
+        // The PYQ's subject may not be in this semester's list (or opened from
+        // a sheet that only knows the id) - look its name up for the dropdown.
+        if (_prefilledSubjectName == null || _prefilledSubjectName!.isEmpty) {
+          ref.read(skulkRepositoryProvider).getSubjectName(subjectId).then((name) {
+            if (mounted && name != subjectId) {
+              setState(() => _prefilledSubjectName = name);
+            }
+          });
+        }
       }
     }
 
@@ -624,7 +650,8 @@ class _CreateDoubtScreenState extends ConsumerState<CreateDoubtScreen> {
                         // pass a value missing from items — that asserts.
                         initialValue:
                             (_selectedSubjectId == 'other' ||
-                                subjects.any((s) => s.id == _selectedSubjectId))
+                                subjects.any((s) => s.id == _selectedSubjectId) ||
+                                _showPrefilledSubject(subjects))
                             ? _selectedSubjectId
                             : null,
                         isExpanded: true,
@@ -642,6 +669,15 @@ class _CreateDoubtScreenState extends ConsumerState<CreateDoubtScreen> {
                           ),
                         ),
                         items: [
+                          if (_showPrefilledSubject(subjects))
+                            DropdownMenuItem<String>(
+                              value: _prefilledSubjectId,
+                              child: Text(
+                                _prefilledSubjectName ?? 'Subject of this PYQ',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
                           ...subjects.map((sub) {
                             return DropdownMenuItem<String>(
                               value: sub.id,
