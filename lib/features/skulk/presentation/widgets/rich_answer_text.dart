@@ -13,10 +13,23 @@ import '../../utils/answer_text_utils.dart';
 /// Answers pasted from ChatGPT are handled too: invisible characters are
 /// removed and `\( \)` / `\[ \]` are converted to dollar delimiters.
 class RichAnswerText extends StatelessWidget {
-  const RichAnswerText(this.text, {super.key, required this.style});
+  const RichAnswerText(
+    this.text, {
+    super.key,
+    required this.style,
+    this.imageBuilder,
+    this.blockquoteColor,
+  });
 
   final String text;
   final TextStyle style;
+
+  /// Builds images written as `![caption](url)`; null uses flutter_markdown's
+  /// default image widget.
+  final Widget Function(Uri uri, String? alt)? imageBuilder;
+
+  /// Background for `> ...` callouts; null keeps the plain left border.
+  final Color? blockquoteColor;
 
   @override
   Widget build(BuildContext context) {
@@ -55,12 +68,20 @@ class RichAnswerText extends StatelessWidget {
         color: codeBg,
         borderRadius: BorderRadius.circular(8),
       ),
+      blockquote: style,
       blockquoteDecoration: BoxDecoration(
+        color: blockquoteColor,
+        borderRadius: blockquoteColor == null
+            ? null
+            : const BorderRadius.horizontal(right: Radius.circular(10)),
         border: Border(
           left: BorderSide(color: theme.colorScheme.primary, width: 3),
         ),
       ),
-      blockquotePadding: const EdgeInsets.only(left: 10, top: 2, bottom: 2),
+      blockquotePadding: blockquoteColor == null
+          ? const EdgeInsets.only(left: 10, top: 2, bottom: 2)
+          : const EdgeInsets.fromLTRB(12, 8, 10, 8),
+      tableCellsPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       horizontalRuleDecoration: BoxDecoration(
         border: Border(
           top: BorderSide(
@@ -74,8 +95,21 @@ class RichAnswerText extends StatelessWidget {
       data: data,
       styleSheet: sheet,
       softLineBreak: true,
-      inlineSyntaxes: [_MathSyntax(), _DigitTimesSyntax()],
-      builders: {'math': _MathBuilder()},
+      inlineSyntaxes: [
+        _MathSyntax(),
+        _DigitTimesSyntax(),
+        _HtmlStyleSyntax(),
+        _LineBreakSyntax(),
+      ],
+      builders: {
+        'math': _MathBuilder(),
+        'u': _StyledTextBuilder('u'),
+        'sub': _StyledTextBuilder('sub'),
+        'sup': _StyledTextBuilder('sup'),
+      },
+      sizedImageBuilder: imageBuilder == null
+          ? null
+          : (config) => imageBuilder!(config.uri, config.alt),
       onTapLink: (text, href, title) {
         final uri = href == null ? null : Uri.tryParse(href);
         if (uri != null) {
@@ -116,6 +150,73 @@ class _DigitTimesSyntax extends md.InlineSyntax {
   bool onMatch(md.InlineParser parser, Match match) {
     parser.addNode(md.Text('${match.group(1)}*'));
     return true;
+  }
+}
+
+/// `<u>key</u>`, `<sub>1</sub>`, `<sup>+</sup>`: the only inline HTML the
+/// answers use (underlined primary keys, T₁, closures {A}⁺).
+class _HtmlStyleSyntax extends md.InlineSyntax {
+  _HtmlStyleSyntax()
+    : super(r'<(u|sub|sup)>([^<]*)</\1>', startCharacter: 0x3C); // <
+
+  @override
+  bool onMatch(md.InlineParser parser, Match match) {
+    parser.addNode(md.Element.text(match.group(1)!, match.group(2)!));
+    return true;
+  }
+}
+
+/// `<br>` inside a table cell (GFM cells are single-line).
+class _LineBreakSyntax extends md.InlineSyntax {
+  _LineBreakSyntax() : super(r'<br\s*/?>', startCharacter: 0x3C);
+
+  @override
+  bool onMatch(md.InlineParser parser, Match match) {
+    parser.addNode(md.Text('\n'));
+    return true;
+  }
+}
+
+class _StyledTextBuilder extends MarkdownElementBuilder {
+  _StyledTextBuilder(this.tag);
+  final String tag;
+
+  @override
+  Widget? visitElementAfterWithContext(
+    BuildContext context,
+    md.Element element,
+    TextStyle? preferredStyle,
+    TextStyle? parentStyle,
+  ) {
+    final base = parentStyle ?? DefaultTextStyle.of(context).style;
+    final text = element.textContent;
+    if (tag == 'u') {
+      return Text.rich(
+        TextSpan(
+          text: text,
+          style: base.copyWith(decoration: TextDecoration.underline),
+        ),
+      );
+    }
+    final size = base.fontSize ?? 14;
+    return Text.rich(
+      TextSpan(
+        children: [
+          WidgetSpan(
+            alignment: PlaceholderAlignment.baseline,
+            baseline: TextBaseline.alphabetic,
+            child: Transform.translate(
+              offset: Offset(0, tag == 'sub' ? size * 0.25 : -size * 0.4),
+              child: Text(
+                text,
+                textScaler: TextScaler.noScaling,
+                style: base.copyWith(fontSize: size * 0.72),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

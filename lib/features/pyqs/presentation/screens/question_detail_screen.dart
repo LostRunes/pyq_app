@@ -6,6 +6,7 @@ import 'package:focus_fox/features/pyqs/presentation/providers/pyq_providers.dar
 import 'package:focus_fox/services/analytics_service.dart';
 import 'package:focus_fox/features/pyqs/presentation/providers/question_pdf_provider.dart';
 import 'package:focus_fox/features/pyqs/presentation/widgets/drive_file_tile.dart';
+import 'package:focus_fox/features/pyqs/presentation/widgets/pyq_answer_card.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -215,6 +216,16 @@ class QuestionDetailScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
+                  // Model answer (hidden when this question has none yet)
+                  ref.watch(questionAnswerProvider(questionId)).maybeWhen(
+                        data: (answer) => answer == null
+                            ? const SizedBox.shrink()
+                            : Padding(
+                                padding: const EdgeInsets.only(top: 20),
+                                child: PyqAnswerCard(answer: answer),
+                              ),
+                        orElse: () => const SizedBox.shrink(),
+                      ),
                   const SizedBox(height: 40),
                   // Ask in Skulk Button
                   Container(

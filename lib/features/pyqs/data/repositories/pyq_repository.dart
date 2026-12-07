@@ -7,6 +7,7 @@ import '../models/topic_resource.dart';
 import '../models/question.dart';
 import '../models/pyq_source.dart';
 import '../models/image_item.dart';
+import '../models/pyq_answer.dart';
 import '../models/question_full.dart';
 import '../models/topic_with_questions.dart';
 import '../../../../core/network/supabase_rest_client.dart';
@@ -173,6 +174,16 @@ class PyqRepository {
         .where((e) => e['pyq_sources'] is Map)
         .map((e) => PyqSource.fromJson(e['pyq_sources']))
         .toList();
+  }
+
+  /// The model answer for a question, or null if none has been written yet.
+  Future<PyqAnswer?> getAnswerForQuestion(String questionId) async {
+    final res = await _supabase
+        .from('question_answers')
+        .select('question_id, answer_md, tips_md, rubric, marks')
+        .eq('question_id', questionId)
+        .maybeSingle();
+    return res == null ? null : PyqAnswer.fromJson(res);
   }
 
   Future<List<ImageItem>> getImagesForQuestion(String questionId) async {

@@ -8,6 +8,7 @@ import '../../data/models/topic_resource.dart';
 import '../../data/models/question.dart';
 import '../../data/models/pyq_source.dart';
 import '../../data/models/image_item.dart';
+import '../../data/models/pyq_answer.dart';
 import '../../data/models/topic_with_questions.dart';
 import '../../data/models/question_full.dart';
 import '../../../utilities/presentation/providers/activity_providers.dart';
@@ -56,6 +57,21 @@ final pyqSourcesProvider = FutureProvider.family<List<PyqSource>, String>((
 ) {
   final repository = ref.watch(pyqRepositoryProvider);
   return repository.getPyqSourcesForQuestion(questionId);
+});
+
+/// Model answer for a question; null when there is none (or the table is
+/// not reachable), so the screen simply hides the answer section.
+final questionAnswerProvider = FutureProvider.family<PyqAnswer?, String>((
+  ref,
+  questionId,
+) async {
+  final repository = ref.watch(pyqRepositoryProvider);
+  try {
+    return await repository.getAnswerForQuestion(questionId);
+  } catch (e) {
+    debugPrint('questionAnswerProvider: $e');
+    return null;
+  }
 });
 
 final imagesProvider = FutureProvider.family<List<ImageItem>, String>((
