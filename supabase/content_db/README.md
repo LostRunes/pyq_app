@@ -11,6 +11,7 @@ Apply in filename order (Supabase MCP `apply_migration`, or the SQL editor):
 | File | What |
 |---|---|
 | `migrations/20261208120000_create_question_answers.sql` | `question_answers` (one model answer per question) and `answer_images` (Cloudinary diagrams), read-only for the app |
+| `migrations/20261208150000_analyze_exam_prep.sql` | `analyze_exam_prep(subject, topic_ids, exam_type)`: the Exam Planner scoring. Returns study order, topic tiers and practice questions as JSON. The app has no copy of the algorithm |
 
 Rollback for `20261208120000` (deletes all answers):
 
@@ -19,6 +20,24 @@ drop table if exists public.answer_images;
 drop table if exists public.question_answers;
 drop function if exists public.question_answers_touch();
 ```
+
+Rollback for `20261208150000`:
+
+```sql
+drop function if exists public.analyze_exam_prep(uuid, uuid[], text, int);
+```
+
+## Exam Planner scoring (`analyze_exam_prep`)
+
+- Each time a chosen topic appears in a paper it gets a weight of `match × 0.85^(years since the latest paper)`. `match` is 1 for the same exam type. For an end-sem plan, mid-sem papers count 0.6. For a mid-sem plan, end-sem papers count 0.35.
+- Topic score: the sum over papers of `weight × (1 + ln(questions on the topic in that paper))`, scaled so the top topic is 100.
+- Tiers:
+  - **must**: score ≥ 60, or coverage ≥ 80% with score ≥ 40
+  - **should**: score ≥ 30, or coverage ≥ 60%
+  - **good**: everything else
+  - **unseen**: never asked
+- Quick win: asked in 3 or more papers, with only 1 to 3 questions in total.
+- Practice questions are ranked by recency-weighted appearances, with repeated questions and must-do topics boosted. Tune the numbers by replacing the function; the app does not need a release.
 
 ## Seed data
 

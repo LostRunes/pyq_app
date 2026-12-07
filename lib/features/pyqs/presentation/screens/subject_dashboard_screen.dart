@@ -10,6 +10,7 @@ import '../widgets/drive_explorer_tab.dart';
 import '../widgets/link_tab.dart';
 import '../widgets/progress_tab.dart';
 import '../widgets/youtube_resources_tab.dart';
+import '../../../exam_planner/presentation/exam_planner_tab.dart';
 
 class SubjectDashboardScreen extends ConsumerStatefulWidget {
   final Subject subject;
@@ -57,6 +58,7 @@ class _SubjectDashboardScreenState
 
     final tabs = [
       if (hasTopics) const Tab(text: "Topics"),
+      if (hasTopics) const Tab(text: "Exam Planner"),
       if (hasPyqs) const Tab(text: "PYQs"),
       if (hasNotes) const Tab(text: "Notes"),
       if (hasHandout) const Tab(text: "Course Handout"),
@@ -66,6 +68,7 @@ class _SubjectDashboardScreenState
 
     final tabViews = [
       if (hasTopics) TopicTab(subjectId: widget.subject.id),
+      if (hasTopics) ExamPlannerTab(subject: widget.subject),
       if (hasPyqs)
         DriveExplorerTab(
           title: 'Subject PYQs',

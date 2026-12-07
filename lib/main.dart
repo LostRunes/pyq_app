@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +15,7 @@ import 'features/subjects/data/models/branch.dart';
 import 'features/subjects/data/models/year.dart';
 import 'features/pyqs/data/models/subject.dart';
 import 'features/pyqs/data/models/topic.dart';
+import 'features/exam_planner/data/saved_reports_store.dart';
 
 /// Top-level background message handler.
 /// MUST be a top-level function (not inside a class) and annotated with
@@ -56,6 +59,8 @@ void main() async {
 
   usePathUrlStrategy();
   final prefs = await AppInitializer.initialize();
+  // Remove saved exam plans older than 30 days (not awaited).
+  if (!kIsWeb) unawaited(SavedReportsStore.instance.cleanup());
 
   runApp(
     ProviderScope(

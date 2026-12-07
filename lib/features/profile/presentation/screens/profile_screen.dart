@@ -12,6 +12,8 @@ import 'package:focus_fox/features/subjects/presentation/providers/subjects_prov
 import 'package:focus_fox/features/profile/presentation/widgets/balloon_donut_chart.dart';
 import 'package:focus_fox/features/profile/presentation/widgets/heatmap_widget.dart';
 import 'package:focus_fox/features/auth/presentation/widgets/mascot_avatar_selector.dart';
+import 'package:focus_fox/features/exam_planner/data/exam_planner_providers.dart';
+import 'package:focus_fox/features/exam_planner/presentation/saved_reports.dart';
 
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -454,12 +456,66 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ),
                         ],
                       ),
+                      const SizedBox(height: 20),
+                      _buildSavedDocsCard(context, isDark),
                       // const SizedBox(height: 20),
                       // const StudyActivityHeatmap(),
                       const SizedBox(height: 32),
                     ],
                   ),
                 ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSavedDocsCard(BuildContext context, bool isDark) {
+    final count = ref.watch(savedReportsProvider(null)).value?.length ?? 0;
+    return Material(
+      color: isDark ? const Color(0xFF1A1A2E).withValues(alpha: 0.9) : Colors.white,
+      borderRadius: BorderRadius.circular(24),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const SavedReportsScreen()),
+        ),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: Colors.orange.withValues(alpha: isDark ? 0.3 : 0.2), width: 1.5),
+          ),
+          child: Row(
+            children: [
+              const Text('📄', style: TextStyle(fontSize: 18)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Saved documents',
+                      style: GoogleFonts.outfit(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: isDark ? Colors.white : Colors.black87,
+                      ),
+                    ),
+                    Text(
+                      count == 0
+                          ? 'Exam plans you save appear here for 30 days'
+                          : '$count saved exam plan${count == 1 ? '' : 's'}',
+                      style: GoogleFonts.outfit(
+                        fontSize: 12,
+                        color: isDark ? Colors.grey[500] : Colors.grey[600],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded),
+            ],
+          ),
         ),
       ),
     );
