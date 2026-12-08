@@ -41,8 +41,15 @@ drop function if exists public.analyze_exam_prep(uuid, uuid[], text, int);
 
 ## Seed data
 
-`seed/dbms_answers.sql` holds the DBMS (CS20006) answers: 334 questions. It is generated and
-idempotent: re-running it updates rows in place. Run it after the migration.
+Each seed file is generated and idempotent: re-running it updates rows in place. Run them after the migration.
+
+| File | Subject | Answers | Diagrams |
+|---|---|---|---|
+| `seed/dbms_answers.sql` | DBMS (CS20006) | 334 | 101 |
+| `seed/operating_systems_answers.sql` | Operating Systems (CS20002) | 404 | 141 |
+| `seed/discrete_maths_answers.sql` | Discrete Mathematics (MA21002) | 245 | 26 |
+
+Diagrams are PNGs on Cloudinary under `focus_fox/pyq_answers/<subject>/`.
 
 ## Answer format
 
