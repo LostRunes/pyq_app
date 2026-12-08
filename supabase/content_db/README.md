@@ -48,6 +48,7 @@ Each seed file is generated and idempotent: re-running it updates rows in place.
 | `seed/dbms_answers.sql` | DBMS (CS20006) | 334 | 101 |
 | `seed/operating_systems_answers.sql` | Operating Systems (CS20002) | 404 | 141 |
 | `seed/discrete_maths_answers.sql` | Discrete Mathematics (MA21002) | 245 | 26 |
+| `seed/daa_answers.sql` | Design and Analysis of Algorithms (CS30001) | 306 | 72 |
 
 Diagrams are PNGs on Cloudinary under `focus_fox/pyq_answers/<subject>/`.
 
