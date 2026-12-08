@@ -23,6 +23,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   late Animation<double> _scaleAnimation;
   bool _isLoading = true;
   String? _errorMessage;
+  String? _errorDetail;
 
   @override
   void initState() {
@@ -133,6 +134,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     if (!mounted) return;
     setState(() {
       _errorMessage = null;
+      _errorDetail = null;
       _isLoading = true;
     });
 
@@ -161,13 +163,44 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       }
     } catch (e) {
       debugPrint('Splash routing failed: $e');
+      final network = _isNetworkError(e);
+      final detail = _shortError(e);
+      unawaited(AnalyticsService.logEvent(
+        eventType: 'error',
+        eventName: 'splash_failed',
+        screenName: 'splash',
+        metadata: {'kind': network ? 'network' : 'other', 'error': detail},
+      ));
       if (mounted) {
         setState(() {
-          _errorMessage = 'Failed to connect. Please check your network connection.';
+          _errorMessage = network
+              ? "Couldn't reach Focus Fox servers. Check your internet, or try "
+                  'Wi-Fi / another network (some mobile networks block our server).'
+              : 'Something went wrong while loading your account. Please retry.';
+          _errorDetail = detail;
           _isLoading = false;
         });
       }
     }
+  }
+
+  /// True when the failure is about reaching the server (offline, DNS,
+  /// blocked host, timeout) rather than a problem with the account data.
+  static bool _isNetworkError(Object e) {
+    if (e is TimeoutException || e is AuthRetryableFetchException) return true;
+    final s = e.toString();
+    return e.runtimeType.toString().contains('SocketException') ||
+        e.runtimeType.toString().contains('ClientException') ||
+        e.runtimeType.toString().contains('HandshakeException') ||
+        RegExp(r'SocketException|Failed host lookup|Connection (refused|reset|closed|timed out)|'
+                r'Network is unreachable|HandshakeException|ClientException')
+            .hasMatch(s);
+  }
+
+  /// One short line the user can screenshot for support.
+  static String _shortError(Object e) {
+    final s = '${e.runtimeType}: $e'.replaceAll(RegExp(r'\s+'), ' ');
+    return s.length > 160 ? '${s.substring(0, 160)}…' : s;
   }
   @override
   void dispose() {
@@ -264,6 +297,18 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                     ),
                   ),
                 ),
+                if (_errorDetail != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(32, 8, 32, 0),
+                    child: Text(
+                      _errorDetail!,
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.outfit(
+                        fontSize: 11,
+                        color: Colors.grey[600],
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: 16),
                 ElevatedButton.icon(
                   onPressed: _checkAuth,
