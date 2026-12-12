@@ -49,6 +49,9 @@ class _ExamPlanScreenState extends ConsumerState<ExamPlanScreen> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
         content: const Text('Saved in the app for 30 days'),
+        // A SnackBar with an action stays up until tapped unless persist is false.
+        persist: false,
+        duration: const Duration(seconds: 4),
         action: SnackBarAction(label: 'Open', onPressed: () => openSavedReport(context, report)),
       ));
     } catch (e) {
