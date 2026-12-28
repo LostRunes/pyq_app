@@ -9,6 +9,7 @@ import '../../data/models/question.dart';
 import '../../data/models/pyq_source.dart';
 import '../../data/models/image_item.dart';
 import '../../data/models/pyq_answer.dart';
+import '../../data/models/flashcard.dart';
 import '../../data/models/topic_with_questions.dart';
 import '../../data/models/question_full.dart';
 import '../../../utilities/presentation/providers/activity_providers.dart';
@@ -71,6 +72,18 @@ final questionAnswerProvider = FutureProvider.family<PyqAnswer?, String>((
   } catch (e) {
     debugPrint('questionAnswerProvider: $e');
     return null;
+  }
+});
+
+/// Revision flashcards of a subject; empty while none have been written yet.
+final subjectFlashcardsProvider =
+    FutureProvider.family<List<Flashcard>, String>((ref, subjectId) async {
+  final repository = ref.watch(pyqRepositoryProvider);
+  try {
+    return await repository.getFlashcardsForSubject(subjectId);
+  } catch (e) {
+    debugPrint('subjectFlashcardsProvider: $e');
+    return const [];
   }
 });
 

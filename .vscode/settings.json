@@ -2,5 +2,6 @@
     "deno.enable": true,
     "csharp-dev-tools.solutionViewer.selectedWorkspaceSolutions": [
         "build/windows/x64/pyq_mvp.sln"
-    ]
+    ],
+    "liveServer.settings.root": "/analytics_dashboard"
 }

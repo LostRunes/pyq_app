@@ -6,6 +6,7 @@ import 'package:focus_fox/shared/widgets/loading_overlay.dart';
 import '../../data/models/subject.dart';
 import '../providers/pyq_providers.dart';
 import '../widgets/topic_tab.dart';
+import '../widgets/flashcards_tab.dart';
 import '../widgets/drive_explorer_tab.dart';
 import '../widgets/link_tab.dart';
 import '../widgets/progress_tab.dart';
@@ -59,6 +60,7 @@ class _SubjectDashboardScreenState
     final tabs = [
       if (hasTopics) const Tab(text: "Topics"),
       if (hasTopics) const Tab(text: "Exam Planner"),
+      const Tab(text: "Flashcards"),
       if (hasPyqs) const Tab(text: "PYQs"),
       if (hasNotes) const Tab(text: "Notes"),
       if (hasHandout) const Tab(text: "Course Handout"),
@@ -69,6 +71,7 @@ class _SubjectDashboardScreenState
     final tabViews = [
       if (hasTopics) TopicTab(subjectId: widget.subject.id),
       if (hasTopics) ExamPlannerTab(subject: widget.subject),
+      FlashcardsTab(subjectId: widget.subject.id),
       if (hasPyqs)
         DriveExplorerTab(
           title: 'Subject PYQs',

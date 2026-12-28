@@ -8,6 +8,7 @@ import '../models/question.dart';
 import '../models/pyq_source.dart';
 import '../models/image_item.dart';
 import '../models/pyq_answer.dart';
+import '../models/flashcard.dart';
 import '../models/question_full.dart';
 import '../models/topic_with_questions.dart';
 import '../../../../core/network/supabase_rest_client.dart';
@@ -184,6 +185,18 @@ class PyqRepository {
         .eq('question_id', questionId)
         .maybeSingle();
     return res == null ? null : PyqAnswer.fromJson(res);
+  }
+
+  Future<List<Flashcard>> getFlashcardsForSubject(String subjectId) async {
+    final res = await _supabase
+        .from('flashcards')
+        .select('id, deck, front_md, back_md, topic_id, source_ref')
+        .eq('subject_id', subjectId)
+        .order('deck')
+        .order('sort_order');
+    return (res as List)
+        .map((e) => Flashcard.fromJson(Map<String, dynamic>.from(e as Map)))
+        .toList();
   }
 
   Future<List<ImageItem>> getImagesForQuestion(String questionId) async {
